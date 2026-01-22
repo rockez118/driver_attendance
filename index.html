@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Driver Attendance 2026</title>
+
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #eef2f5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+
+  .app {
+    background: white;
+    width: 380px;
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .counts {
+    text-align: right;
+    font-size: 13px;
+  }
+
+  .present-count { color: green; }
+  .absent-count { color: red; }
+
+  .calendar-header {
+    display: flex;
+    justify-content: space-between;
+    margin: 10px 0;
+  }
+
+  select {
+    padding: 4px;
+  }
+
+  .calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+    text-align: center;
+  }
+
+  .day {
+    padding: 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    background: #f0f0f0;
+  }
+
+  .day.present {
+    background: #28a745;
+    color: white;
+  }
+
+  .day.absent {
+    background: #dc3545;
+    color: white;
+  }
+
+  .day.selected {
+    outline: 2px solid black;
+  }
+
+  .buttons {
+    display: flex;
+    justify-content: center;
+    margin-top: 15px;
+  }
+
+  button {
+    padding: 10px 15px;
+    margin: 5px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    color: white;
+    cursor: pointer;
+  }
+
+  .present-btn { background: green; }
+  .absent-btn { background: red; }
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+  <div class="header">
+    <h3>Driver Attendance</h3>
+    <div class="counts">
+      <div class="present-count">Present: <span id="presentCount">0</span></div>
+      <div class="absent-count">Absent: <span id="absentCount">0</span></div>
+    </div>
+  </div>
+
+  <div class="calendar-header">
+    <select id="monthSelect"></select>
+  </div>
+
+  <div class="calendar" id="calendar"></div>
+
+  <div class="buttons">
+    <button class="present-btn" onclick="markAttendance('Present')">Present</button>
+    <button class="absent-btn" onclick="markAttendance('Absent')">Absent</button>
+  </div>
+</div>
+
+<script>
+  const calendar = document.getElementById("calendar");
+  const monthSelect = document.getElementById("monthSelect");
+  const presentCountEl = document.getElementById("presentCount");
+  const absentCountEl = document.getElementById("absentCount");
+
+  const year = 2026;
+  let selectedDate = null;
+
+  const months = [
+    "January","February","March","April","May","June",
+    "July","August","September","October","November","December"
+  ];
+
+  months.forEach((m, i) => {
+    let option = document.createElement("option");
+    option.value = i;
+    option.text = m;
+    monthSelect.add(option);
+  });
+
+  monthSelect.value = 0;
+
+  function generateCalendar(month) {
+    calendar.innerHTML = "";
+    selectedDate = null;
+
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dateKey = `${year}-${month + 1}-${day}`;
+      const status = localStorage.getItem(dateKey);
+
+      const div = document.createElement("div");
+      div.className = "day";
+      div.innerText = day;
+
+      if (status === "Present") div.classList.add("present");
+      if (status === "Absent") div.classList.add("absent");
+
+      div.onclick = () => {
+        document.querySelectorAll(".day").forEach(d => d.classList.remove("selected"));
+        div.classList.add("selected");
+        selectedDate = dateKey;
+      };
+
+      calendar.appendChild(div);
+    }
+
+    updateCounts();
+  }
+
+  function markAttendance(value) {
+    if (!selectedDate) {
+      alert("Select a date first");
+      return;
+    }
+    localStorage.setItem(selectedDate, value);
+    generateCalendar(parseInt(monthSelect.value));
+  }
+
+  function updateCounts() {
+    let present = 0, absent = 0;
+    for (let key in localStorage) {
+      if (key.startsWith("2026-")) {
+        if (localStorage[key] === "Present") present++;
+        if (localStorage[key] === "Absent") absent++;
+      }
+    }
+    presentCountEl.innerText = present;
+    absentCountEl.innerText = absent;
+  }
+
+  monthSelect.onchange = () => generateCalendar(parseInt(monthSelect.value));
+
+  generateCalendar(0);
+</script>
+
+</body>
+</html>
+
